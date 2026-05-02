@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | Zen Garden Homework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* === THE ZEN GARDEN VARIABLES === */
+        :root {
+            --bg-moss: #0f1712;        
+            --panel-sage: #192b20;     
+            --accent-matcha: #81b29a;  
+            --accent-terra: #e07a5f;   
+            --accent-sand: #f4f1de;    
+            --text-muted: #9ba8a1;     
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #050806; /* Dark background outside the phone */
+            color: var(--accent-sand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-zen { font-family: 'Quicksand', sans-serif; letter-spacing: -0.01em; }
+
+        /* === MOBILE PHONE WRAPPER === */
+        .phone-mockup {
+            width: 375px;
+            height: 812px; /* iPhone X proportions */
+            background-color: var(--bg-moss);
+            border-radius: 40px;
+            border: 12px solid #141f18;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #2a3d32;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(circle at 15% 50%, rgba(129, 178, 154, 0.08), transparent 30%),
+                              radial-gradient(circle at 85% 30%, rgba(224, 122, 95, 0.08), transparent 30%);
+        }
+
+        /* Fake Notch */
+        .phone-notch {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 150px; height: 30px; background-color: #141f18;
+            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; z-index: 50;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 44px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; font-size: 12px; font-weight: 600; z-index: 40; position: relative; color: var(--accent-sand);
+        }
+
+        /* Bottom Home Bar */
+        .home-indicator {
+            position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+            width: 120px; height: 4px; background-color: rgba(255,255,255,0.3); border-radius: 100px; z-index: 50;
+        }
+
+        /* APP CONTENT SCROLL AREA */
+        .app-content {
+            flex-grow: 1; overflow-y: auto; overflow-x: hidden;
+            padding-bottom: 80px; display: flex; flex-direction: column;
+        }
+        .app-content::-webkit-scrollbar { display: none; } 
+
+        /* APP BOTTOM NAV */
+        .app-nav {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 80px;
+            background: rgba(15, 23, 18, 0.9); backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(129, 178, 154, 0.1);
+            display: flex; justify-content: space-around; align-items: center;
+            padding-bottom: 15px; z-index: 40;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text-muted); font-size: 10px; gap: 4px; transition: all 0.2s; font-family: 'Quicksand', sans-serif; font-weight: 700;
+        }
+        .nav-item.active { color: var(--accent-matcha); }
+
+        /* SCREENS */
+        .screen {
+            display: none; flex-direction: column; height: 100%; width: 100%; padding: 20px;
+            animation: slideIn 0.3s ease forwards;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* COMPONENTS */
+        .mobile-card {
+            background-color: rgba(25, 43, 32, 0.6); backdrop-filter: blur(10px);
+            border: 1px solid rgba(129, 178, 154, 0.1); border-radius: 24px;
+            padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); width: 100%;
+        }
+
+        .btn-matcha {
+            background-color: var(--accent-matcha); color: var(--bg-moss); border-radius: 16px;
+            font-family: 'Quicksand', sans-serif; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1px; padding: 16px; width: 100%; text-align: center;
+            box-shadow: 0 4px 15px rgba(129, 178, 154, 0.2); cursor: pointer; transition: all 0.2s; border: none;
+        }
+        .btn-matcha:active { transform: scale(0.96); }
+
+        .mcq-option {
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px; padding: 16px; margin-bottom: 12px; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; font-weight: 600;
+        }
+        .mcq-option:active:not(.locked) { transform: scale(0.98); }
+        .mcq-option.correct { background: rgba(129, 178, 154, 0.15); border-color: var(--accent-matcha); color: var(--accent-matcha); }
+        .mcq-option.wrong { background: rgba(224, 122, 95, 0.15); border-color: var(--accent-terra); color: var(--accent-terra); }
+
+        /* CHAT BUBBLES */
+        .chat-bubble-left { background: #192b20; padding: 14px 18px; border-radius: 18px 18px 18px 4px; align-self: flex-start; max-width: 85%; margin-bottom: 16px; border: 1px solid rgba(129, 178, 154, 0.1); font-weight: 500;}
+        .chat-bubble-right { background: var(--accent-matcha); color: var(--bg-moss); padding: 14px 18px; border-radius: 18px 18px 4px 18px; align-self: flex-end; max-width: 85%; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(129, 178, 154, 0.2); font-weight: 600;}
+
+        /* PROGRESS BAR */
+        .hw-progress-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; margin-bottom: 24px;}
+        .hw-progress-fill { height: 100%; background: var(--accent-matcha); width: 0%; transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1); box-shadow: 0 0 10px var(--accent-matcha);}
+
+        /* EFEITOS ESPECIAIS */
+        #confetti-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 999; }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); } }
+    </style>
+</head>
+<body>
+
+    <!-- MOCKUP DO TELEMÓVEL -->
+    <div class="phone-mockup">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="phone-notch"></div>
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span id="clock">09:41</span>
+            <div class="flex items-center gap-2">
+                <i class="fas fa-signal text-[10px]"></i>
+                <i class="fas fa-wifi text-[10px]"></i>
+                <i class="fas fa-battery-full text-xs"></i>
+            </div>
+        </div>
+
+        <!-- APP CONTENT -->
+        <div class="app-content" id="app-screens">
+            
+            <!-- SCREEN 0: DASHBOARD -->
+            <div class="screen active" id="screen-0">
+                <div class="flex items-center gap-4 mb-8 mt-4">
+                    <div class="w-12 h-12 rounded-full bg-[var(--accent-matcha)]/20 flex items-center justify-center border border-[var(--accent-matcha)]/40 text-[var(--accent-matcha)] text-xl">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-[var(--text-muted)] font-zen uppercase tracking-widest font-bold">Wolf Labs Mobile</p>
+                        <h1 class="font-zen text-2xl font-black text-white">Zen Portal</h1>
+                    </div>
+                </div>
+
+                <div class="mobile-card mb-6 border-t-4 border-t-[var(--accent-matcha)]">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-matcha)] bg-[var(--accent-matcha)]/10 px-3 py-1 rounded-full font-zen">Pending</span>
+                        <i class="fas fa-leaf text-gray-500"></i>
+                    </div>
+                    <h2 class="font-zen text-2xl font-black mb-2 text-white">The Zen Garden</h2>
+                    <p class="text-sm text-[var(--text-muted)] mb-8 leading-relaxed">Second Conditional & Gerunds. Clear your mind and review today's session.</p>
+                    
+                    <div class="hw-progress-bg"><div class="hw-progress-fill" id="main-progress"></div></div>
+                    <div class="flex justify-between text-xs font-bold text-[var(--text-muted)] mb-6 font-zen uppercase tracking-widest">
+                        <span>Harmony</span>
+                        <span id="main-progress-text">0%</span>
+                    </div>
+
+                    <button class="btn-matcha" onclick="goToScreen(1)">Begin Reflection</button>
+                </div>
+
+                <div class="mobile-card opacity-40 border-dashed border-white/20 border-2">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-zen">Completed</span>
+                    </div>
+                    <h2 class="font-zen text-lg font-bold text-gray-400">Sleep Clinic</h2>
+                </div>
+            </div>
+
+            <!-- SCREEN 1: CHAT TASK (GERUNDS VS INFINITIVES) -->
+            <div class="screen" id="screen-1">
+                <div class="flex justify-between items-center mb-6 mt-4">
+                    <button onclick="goToScreen(0)" class="text-[var(--text-muted)] hover:text-white"><i class="fas fa-chevron-left text-xl"></i></button>
+                    <span class="font-zen text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-widest bg-[var(--accent-matcha)]/10 px-3 py-1 rounded-full">Thought 1/4</span>
+                    <div class="w-6"></div> <!-- spacer -->
+                </div>
+
+                <h2 class="font-zen text-2xl font-black mb-6 text-white text-center">Messages</h2>
+                
+                <div class="mobile-card flex-grow flex flex-col p-4 mb-4 border border-[var(--panel-sage)] shadow-inner bg-black/20">
+                    <div class="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
+                        <div class="w-8 h-8 rounded-full bg-[var(--accent-terra)]/20 text-[var(--accent-terra)] flex items-center justify-center text-xs font-bold">M</div>
+                        <div><p class="font-bold text-sm leading-none text-white">Mark (Colleague)</p><p class="text-[10px] text-[var(--text-muted)] mt-1">Online</p></div>
+                    </div>
+                    
+                    <div class="chat-bubble-left shadow-md">
+                        I'm so exhausted. I have a headache, but I have to finish this report. I can't stop <span class="text-[var(--accent-terra)] font-bold">to work / working</span>!
+                    </div>
+
+                    <div id="reply-container-1" class="hidden chat-bubble-right shadow-md"></div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] text-[var(--text-muted)] uppercase tracking-widest mb-3 font-zen text-center font-bold">Select the correct grammar to reply</p>
+                    <div class="mcq-option" onclick="checkAnswer(this, 1, false, 'You need to stop to work right now!')">
+                        A) You need to stop to work right now!
+                    </div>
+                    <div class="mcq-option" onclick="checkAnswer(this, 1, true, 'You need to stop working right now!')">
+                        B) You need to stop working right now!
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: COGNITIVE FILL (SECOND CONDITIONAL) -->
+            <div class="screen" id="screen-2">
+                <div class="flex justify-between items-center mb-6 mt-4">
+                    <div class="w-6"></div>
+                    <span class="font-zen text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-widest bg-[var(--accent-matcha)]/10 px-3 py-1 rounded-full">Thought 2/4</span>
+                    <div class="w-6"></div>
+                </div>
+
+                <h2 class="font-zen text-2xl font-black mb-2 text-white text-center">The Daydream</h2>
+                <p class="text-xs text-[var(--text-muted)] text-center mb-8">Complete the hypothetical situation.</p>
+
+                <div class="mobile-card text-center mb-8 border-t-4 border-[var(--accent-matcha)]">
+                    <i class="fas fa-cloud text-4xl text-[var(--accent-matcha)] mb-6 mt-4 opacity-80"></i>
+                    <p class="text-xl font-bold leading-relaxed mb-6 text-white font-zen">
+                        "If I <span id="blank-2-1" class="inline-block min-w-[50px] border-b-2 border-dashed border-gray-500 text-[var(--accent-terra)] pb-1 px-2 mx-1">&nbsp;&nbsp;&nbsp;</span> more time, I <span id="blank-2-2" class="inline-block min-w-[70px] border-b-2 border-dashed border-gray-500 text-[var(--accent-terra)] pb-1 px-2 mx-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> kick back and relax."
+                    </p>
+                </div>
+
+                <div class="mt-auto space-y-3">
+                    <div class="mcq-option justify-center" onclick="checkAnswer(this, 2, false, ['have', 'will'])">have / will</div>
+                    <div class="mcq-option justify-center" onclick="checkAnswer(this, 2, true, ['had', 'would'])">had / would</div>
+                    <div class="mcq-option justify-center" onclick="checkAnswer(this, 2, false, ['had', 'will'])">had / will</div>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: FACT OR MYTH -->
+            <div class="screen" id="screen-3">
+                <div class="flex justify-between items-center mb-6 mt-4">
+                    <div class="w-6"></div>
+                    <span class="font-zen text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-widest bg-[var(--accent-matcha)]/10 px-3 py-1 rounded-full">Thought 3/4</span>
+                    <div class="w-6"></div>
+                </div>
+
+                <h2 class="font-zen text-2xl font-black mb-2 text-white text-center">Fact or Myth?</h2>
+                <p class="text-xs text-[var(--text-muted)] text-center mb-8">Analyze the statement from the podcast.</p>
+
+                <div class="mobile-card text-center mb-12 shadow-[0_0_30px_rgba(129,178,154,0.1)]">
+                    <p class="text-2xl font-bold leading-relaxed font-zen py-6 text-white">
+                        "Being productive 100% of the time is healthy and natural for humans."
+                    </p>
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-1 mcq-option justify-center flex-col gap-3 h-32" onclick="checkAnswer(this, 3, false, '')">
+                        <i class="fas fa-check-circle text-2xl opacity-80"></i>
+                        <span class="font-zen font-bold tracking-widest">FACT</span>
+                    </div>
+                    <div class="flex-1 mcq-option justify-center flex-col gap-3 h-32" onclick="checkAnswer(this, 3, true, 'myth')">
+                        <i class="fas fa-times-circle text-2xl opacity-80"></i>
+                        <span class="font-zen font-bold tracking-widest">MYTH</span>
+                    </div>
+                </div>
+                <p id="myth-fb-3" class="hidden text-center text-xs text-[var(--accent-matcha)] mt-6 font-bold leading-relaxed bg-[var(--accent-matcha)]/10 p-3 rounded-lg border border-[var(--accent-matcha)]/20">Correct! The podcast explains that 'doing nothing' is essential, and productivity is overrated.</p>
+            </div>
+
+            <!-- SCREEN 4: VOCAB RECALL -->
+            <div class="screen" id="screen-4">
+                <div class="flex justify-between items-center mb-6 mt-4">
+                    <div class="w-6"></div>
+                    <span class="font-zen text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-widest bg-[var(--accent-matcha)]/10 px-3 py-1 rounded-full">Thought 4/4</span>
+                    <div class="w-6"></div>
+                </div>
+
+                <h2 class="font-zen text-2xl font-black mb-2 text-white text-center">Vocab Focus</h2>
+                <p class="text-xs text-[var(--text-muted)] text-center mb-8">What does the expression mean?</p>
+
+                <div class="mobile-card text-center mb-8 border border-white/5">
+                    <p class="text-3xl font-bold leading-relaxed font-zen text-[var(--accent-matcha)]">
+                        "To switch off"
+                    </p>
+                </div>
+
+                <div class="space-y-3 mt-auto">
+                    <div class="mcq-option" onclick="checkAnswer(this, 4, false, '')">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-4 text-xs font-bold text-[var(--text-muted)]">A</div>
+                        <span class="text-sm">To turn off the lights in a room.</span>
+                    </div>
+                    <div class="mcq-option" onclick="checkAnswer(this, 4, true, '')">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-4 text-xs font-bold text-[var(--text-muted)]">B</div>
+                        <span class="text-sm">To stop worrying or thinking about work.</span>
+                    </div>
+                    <div class="mcq-option" onclick="checkAnswer(this, 4, false, '')">
+                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-4 text-xs font-bold text-[var(--text-muted)]">C</div>
+                        <span class="text-sm">To change your clothes quickly.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: SUCCESS -->
+            <div class="screen" id="screen-5">
+                <div class="flex-1 flex flex-col items-center justify-center text-center">
+                    <div class="w-28 h-28 rounded-full bg-[var(--accent-matcha)]/10 flex items-center justify-center text-5xl text-[var(--accent-matcha)] mb-8 shadow-[0_0_40px_rgba(129,178,154,0.3)] border border-[var(--accent-matcha)]/30" style="animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;">
+                        <i class="fas fa-om"></i>
+                    </div>
+                    <h1 class="font-zen text-4xl font-black text-white mb-3">Inner Peace</h1>
+                    <p class="text-[var(--text-muted)] mb-12 text-sm leading-relaxed max-w-[250px]">Reflection completed. You have achieved grammatical harmony.</p>
+                    
+                    <div class="mobile-card mb-12 border-t-2 border-[var(--accent-matcha)]">
+                        <div class="flex justify-between items-center mb-5 border-b border-white/5 pb-5">
+                            <span class="text-sm font-bold text-gray-300">Accuracy</span>
+                            <span class="text-sm font-bold text-[var(--accent-matcha)]">100%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-bold text-gray-300">Focus Gained</span>
+                            <span class="text-sm font-bold text-white">+50 XP</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-matcha" onclick="resetApp()">Return to Dashboard</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- APP BOTTOM NAV -->
+        <div class="app-nav">
+            <div class="nav-item active cursor-pointer" onclick="goToScreen(0)">
+                <i class="fas fa-seedling text-lg mb-1"></i>
+                <span>Garden</span>
+            </div>
+            <div class="nav-item cursor-pointer">
+                <i class="fas fa-book-open text-lg mb-1"></i>
+                <span>Journal</span>
+            </div>
+            <div class="nav-item cursor-pointer">
+                <i class="fas fa-user-circle text-lg mb-1"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+
+        <!-- Home Indicator -->
+        <div class="home-indicator"></div>
+    </div>
+
+    <script>
+        // -- Mobile Clock Logic --
+        function updateClock() {
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            h = h < 10 ? '0'+h : h;
+            m = m < 10 ? '0'+m : m;
+            document.getElementById('clock').innerText = `${h}:${m}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // -- Navigation Logic --
+        let progress = 0;
+
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${num}`).classList.add('active');
+            
+            // Update Dashboard Progress if going home
+            if(num === 0) {
+                document.getElementById('main-progress').style.width = `${progress}%`;
+                document.getElementById('main-progress-text').innerText = `${progress}%`;
+                if(progress === 100) {
+                    const btn = document.querySelector('#screen-0 .btn-matcha');
+                    btn.innerText = "Review Reflection";
+                    btn.style.backgroundColor = "transparent";
+                    btn.style.border = "2px solid var(--accent-matcha)";
+                    btn.style.color = "var(--accent-matcha)";
+                }
+            }
+        }
+
+        // -- Minigame Logic --
+        function checkAnswer(element, taskNum, isCorrect, textValue) {
+            if (element.parentElement.classList.contains('locked')) return;
+            element.parentElement.classList.add('locked');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                progress += 25; // 4 tasks = 25% each
+                
+                // Specific task animations & UI updates
+                if(taskNum === 1) {
+                    const reply = document.getElementById('reply-container-1');
+                    reply.innerText = textValue;
+                    reply.classList.remove('hidden');
+                    reply.style.animation = "popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards";
+                }
+                if(taskNum === 2) {
+                    const blank1 = document.getElementById('blank-2-1');
+                    const blank2 = document.getElementById('blank-2-2');
+                    blank1.innerText = textValue[0];
+                    blank2.innerText = textValue[1];
+                    [blank1, blank2].forEach(b => {
+                        b.classList.remove('border-dashed', 'border-gray-500', 'text-[var(--accent-terra)]');
+                        b.classList.add('border-solid', 'border-[var(--accent-matcha)]', 'text-[var(--accent-matcha)]');
+                    });
+                }
+                if(taskNum === 3 && textValue === 'myth') {
+                    document.getElementById('myth-fb-3').classList.remove('hidden');
+                }
+                
+                shootConfetti();
+                
+                setTimeout(() => {
+                    goToScreen(taskNum + 1);
+                }, 1800);
+
+            } else {
+                element.classList.add('wrong', 'shake');
+                setTimeout(() => {
+                    element.classList.remove('shake');
+                    element.parentElement.classList.remove('locked');
+                }, 500);
+            }
+        }
+
+        function resetApp() {
+            // Clean classes
+            document.querySelectorAll('.mcq-option').forEach(el => {
+                el.classList.remove('correct', 'wrong');
+            });
+            document.querySelectorAll('.locked').forEach(el => el.classList.remove('locked'));
+            
+            // Reset task 1
+            document.getElementById('reply-container-1').classList.add('hidden');
+            
+            // Reset task 2
+            const blank1 = document.getElementById('blank-2-1');
+            const blank2 = document.getElementById('blank-2-2');
+            blank1.innerHTML = "&nbsp;&nbsp;&nbsp;";
+            blank2.innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+            [blank1, blank2].forEach(b => {
+                b.className = "inline-block border-b-2 border-dashed border-gray-500 text-[var(--accent-terra)] pb-1 px-2 mx-1 transition-all";
+                if(b.id === 'blank-2-1') b.classList.add('min-w-[50px]');
+                else b.classList.add('min-w-[70px]');
+            });
+            
+            // Reset task 3
+            document.getElementById('myth-fb-3').classList.add('hidden');
+            
+            goToScreen(0);
+        }
+
+        // -- Confetti Canvas (Organic/Leaf style for Zen theme) --
+        function shootConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+            
+            const pieces = [];
+            const colors = ['#81b29a', '#e07a5f', '#f4f1de', '#192b20'];
+            
+            for(let i=0; i<40; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 1) * 12 - 2,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10
+                });
+            }
+            
+            let animationId;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.3; // Gentle gravity
+                    p.rot += p.rotSpeed;
+                    
+                    if(p.y < canvas.height) active = true;
+                    
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    // Ellipse for a "leaf/stone" look instead of squares
+                    ctx.ellipse(0, 0, p.size, p.size/1.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+                
+                if(active) animationId = requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
